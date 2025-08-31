@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "FaceGuard - Parental Control Extension",
+  "version": "1.0",
+  "description": "Face-authenticated parental control for safe browsing",
+  
+ "permissions": [
+  "activeTab",
+  "storage",
+  "declarativeNetRequest",
+  "scripting",
+  "tabCapture"],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FaceGuard Controls"
+  },
+  
+  
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ruleset_1",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["blocked.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

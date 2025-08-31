@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceGuard - Site Blocked</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 600px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .shield-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            display: block;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        
+        .message {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border-left: 4px solid #ffd700;
+        }
+        
+        .message p {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .message p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background: rgba(40, 167, 69, 0.3);
+            border-color: rgba(40, 167, 69, 0.5);
+        }
+        
+        .btn-primary:hover {
+            background: rgba(40, 167, 69, 0.5);
+        }
+        
+        .info {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .blocked-url {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 15px 0;
+            word-break: break-all;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="shield-icon">🛡️</div>
+        <h1>Site Blocked by FaceGuard</h1>
+        <p class="subtitle">This website has been restricted for safe browsing</p>
+        
+        <div class="message">
+            <p><strong>🚫 Access Denied</strong></p>
+            <p>This website is blocked as part of your parental controls. FaceGuard helps ensure a safe and appropriate browsing experience.</p>
+            <div class="blocked-url" id="blocked-url">
+                Loading blocked URL...
+            </div>
+            <p><em>If you need access to this site, please ask a parent to authenticate using the FaceGuard extension.</em></p>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="openFaceGuard()">
+                👤 Request Parent Access
+            </button>
+            <button class="btn" onclick="goBack()">
+                ← Go Back
+            </button>
+            <a href="https://www.google.com" class="btn">
+                🏠 Safe Home Page
+            </a>
+            <a href="https://kids.nationalgeographic.com" class="btn">
+                📚 Educational Content
+            </a>
+        </div>
+        
+        <div class="info">
+            <p><strong>FaceGuard Parental Control</strong></p>
+            <p>Protecting your digital experience with advanced face recognition technology.</p>
+            <p>For support or questions, please speak with your parent or guardian.</p>
+        </div>
+    </div>
+    
+    <script>
+        // Display the blocked URL
+        function displayBlockedUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const blockedUrl = urlParams.get('blocked') || document.referrer || 'Unknown URL';
+            document.getElementById('blocked-url').textContent = blockedUrl;
+        }
+        
+        // Try to open FaceGuard extension popup
+        function openFaceGuard() {
+            try {
+                // This won't work from a blocked page, but we can try
+                chrome.runtime.sendMessage({action: 'openPopup'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        alert('Please click the FaceGuard extension icon in your browser toolbar to request parent access.');
+                    }
+                });
+            } catch (error) {
+                alert('Please click the FaceGuard extension icon in your browser toolbar to request parent access.');
+            }
+        }
+        
+        // Go back to previous page
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = 'https://www.google.com';
+            }
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            displayBlockedUrl();
+            
+            // Add some interactive effects
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    goBack();
+                } else if (e.key === 'Enter') {
+                    openFaceGuard();
+                }
+            });
+        });
+        
+        // Add keyboard shortcuts info after a delay
+        setTimeout(() => {
+            const info = document.querySelector('.info');
+            info.innerHTML += '<p style="margin-top: 10px; font-size: 12px;"><em>Tip: Press Escape to go back, Enter to request access</em></p>';
+        }, 3000);
+    </script>
+</body>
+</html>

@@ -108,9 +108,11 @@ class FaceGuard {
         const currentMode = document.getElementById('current-mode');
         
         // Get current mode from background script
+        console.log("updating ui")
         try {
             const response = await chrome.runtime.sendMessage({action: 'getMode'});
             this.currentMode = response.mode || 'child';
+            console.log(this.currentMode +" current mode."+ response.mode) 
         } catch (error) {
             console.error('Error getting mode:', error);
             this.currentMode = 'child';
@@ -268,7 +270,7 @@ class FaceGuard {
             // Compare with registered face
             const distance = faceapi.euclideanDistance(this.registeredFaceDescriptor, detections.descriptor);
             console.log('Face recognition distance:', distance);
-            
+            console.log("setting to parent mode")
             if (distance < this.recognitionThreshold) {
                 statusDiv.textContent = 'Authentication successful! Welcome parent.';
                 statusDiv.className = 'recognition-status success';
@@ -276,6 +278,8 @@ class FaceGuard {
                 // Switch to parent mode
                 await chrome.runtime.sendMessage({action: 'setMode', mode: 'parent'});
                 this.currentMode = 'parent';
+                            console.log("setting to parent mode : " + this.currentMode)
+
                 
                 // Stop camera
                 if (this.currentStream) {

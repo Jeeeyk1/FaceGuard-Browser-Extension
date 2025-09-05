@@ -7,7 +7,8 @@ class FaceGuardBackground {
             'xnxx.com',
             'xhamster.com',
             'redtube.com',
-            'youporn.com'
+            'youporn.com',
+            'instagram.com'
         ];
         
         // Whitelist of sites that should NEVER be blocked
@@ -44,19 +45,9 @@ class FaceGuardBackground {
             console.error('Error loading background data:', error);
         }
         
-        // Set up message listeners
-   // ...existing code...
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    // Example: handle getMode
-    if (request.action === 'getMode') {
-        sendResponse({ mode: 'child' }); // or your logic
-    }
-    // Add other actions as needed
-    return true; // Keeps service worker alive for async response
-});
-// ...existing code...
-        
-        // Monitor tab updates to enforce restrictions
+
+
+
         chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
             if (changeInfo.status === 'complete' && this.currentMode === 'child') {
                 this.checkAndBlockIfNecessary(tab);
@@ -65,6 +56,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         
         console.log('FaceGuard Background initialized. Mode:', this.currentMode);
     }
+    
     
    async handleMessage(request, sender, sendResponse) {
     try {
@@ -102,7 +94,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     async setMode(mode) {
         this.currentMode = mode;
         await chrome.storage.local.set({currentMode: mode});
-        
+
+        console.log(mode === 'child' ? 'Switched to Child Mode' : 'Switched to Parent Mode');
         // Update blocking rules based on mode
         if (mode === 'child') {
             const result = await chrome.storage.local.get(['blockedSites']);
@@ -294,5 +287,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 }
 
-// Initialize the background service
-new FaceGuardBackground();
+
+const faceGuardBackground = new FaceGuardBackground();
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    Promise.resolve(faceGuardBackground.handleMessage(request, sender, sendResponse))
+        .catch(error => {
+            console.error('Error in message handler:', error);
+            sendResponse({error: error.message});
+        });
+    return true;
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if (changeInfo.status === 'complete' && faceGuardBackground.currentMode === 'child') {
+        faceGuardBackground.checkAndBlockIfNecessary(tab);
+    }
+});
+
+console.log('FaceGuard Background initialized. Mode:', faceGuardBackground.currentMode);
